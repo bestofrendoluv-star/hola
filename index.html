@@ -1,0 +1,2397 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EmergenciaMap Paraguay — Directorio Georreferenciado Educativo</title>
+    <meta
+      name="description"
+      content="Directorio georreferenciado educativo de establecimientos de salud, farmacias, comisarías y bomberos en Paraguay. Proyecto de 2.º BTI por Ivanna Gimenez."
+    />
+
+    <!-- Tipografías editoriales legibles (con respaldo del sistema si no hay conexión) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* =========================================================================
+         1. VARIABLES DE DISEÑO Y ESTILOS BASE (MOBILE-FIRST)
+         ========================================================================= */
+      :root {
+        --bg-canvas: #f8fafc;
+        --bg-surface: #ffffff;
+        --bg-subtle: #f1f5f9;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --border-hairline: #e2e8f0;
+        --border-strong: #cbd5e1;
+        --accent-primary: #0f4c81;
+        --accent-primary-hover: #0b3b66;
+        --amber-bg: #fffbeb;
+        --amber-border: #fcd34d;
+        --amber-text: #451a03;
+        --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        --font-sans: 'Public Sans', system-ui, -apple-system, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        font-family: var(--font-sans);
+        scroll-behavior: smooth;
+        color: var(--text-primary);
+        background: var(--bg-canvas);
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: var(--font-display);
+        margin: 0;
+      }
+
+      p {
+        margin: 0;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button,
+      input {
+        font-family: inherit;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1280px;
+        margin: 0 auto;
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+
+      @media (min-width: 640px) {
+        .container {
+          padding-left: 1.5rem;
+          padding-right: 1.5rem;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .container {
+          padding-left: 2rem;
+          padding-right: 2rem;
+        }
+      }
+
+      /* =========================================================================
+         2. BARRA DE NAVEGACIÓN SUPERIOR (3 ZONAS)
+         ========================================================================= */
+      .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .navbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        font-family: var(--font-display);
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      @media (min-width: 640px) {
+        .brand {
+          font-size: 1.125rem;
+        }
+      }
+
+      .nav-links {
+        display: none;
+        align-items: center;
+        gap: 1.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+      }
+
+      .nav-links a {
+        white-space: nowrap;
+        transition: color 0.15s ease;
+      }
+
+      .nav-links a:hover {
+        color: var(--text-primary);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      @media (min-width: 768px) {
+        .nav-links {
+          display: flex;
+        }
+      }
+
+      /* =========================================================================
+         3. BOTONES Y CONTROLES REUTILIZABLES
+         ========================================================================= */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        border: 1px solid transparent;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      }
+
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background: var(--accent-primary);
+        color: #ffffff;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: var(--accent-primary-hover);
+      }
+
+      .btn-secondary {
+        background: #ffffff;
+        color: var(--text-primary);
+        border-color: var(--border-strong);
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        background: var(--bg-canvas);
+      }
+
+      .btn-sm {
+        min-height: 40px;
+        padding: 0.45rem 0.85rem;
+        font-size: 0.8125rem;
+      }
+
+      .mono-num {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* =========================================================================
+         4. PORTADA (HERO) Y AVISO EDUCATIVO OBLIGATORIO
+         ========================================================================= */
+      .hero {
+        background: var(--bg-surface);
+        border-bottom: 1px solid var(--border-hairline);
+        padding: 2rem 0 2.5rem;
+      }
+
+      @media (min-width: 1024px) {
+        .hero {
+          padding: 3rem 0;
+        }
+      }
+
+      .aviso-educativo {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 0.75rem 1rem;
+        border-radius: 0.75rem;
+        border: 1px solid var(--amber-border);
+        background: var(--amber-bg);
+        color: var(--amber-text);
+        font-size: 0.875rem;
+        margin-bottom: 1.5rem;
+      }
+
+      @media (min-width: 768px) {
+        .aviso-educativo {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+
+      .aviso-educativo-texto {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.625rem;
+      }
+
+      .aviso-emergencias-py {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .hero-grid {
+        display: grid;
+        gap: 2rem;
+      }
+
+      @media (min-width: 1024px) {
+        .hero-grid {
+          grid-template-columns: 2fr 1fr;
+          align-items: end;
+        }
+      }
+
+      .hero-kicker {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--accent-primary);
+      }
+
+      .hero-title {
+        margin-top: 0.5rem;
+        font-size: clamp(1.875rem, 4vw, 2.75rem);
+        font-weight: 800;
+        line-height: 1.12;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+
+      .hero-desc {
+        margin-top: 1rem;
+        max-width: 42rem;
+        font-size: 1rem;
+        color: var(--text-secondary);
+      }
+
+      .hero-actions {
+        margin-top: 1.5rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+
+      .hero-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--border-hairline);
+      }
+
+      @media (min-width: 1024px) {
+        .hero-stats {
+          border-top: none;
+          border-left: 1px solid var(--border-hairline);
+          padding-top: 0;
+          padding-left: 2rem;
+        }
+      }
+
+      .stat-val {
+        font-family: var(--font-mono);
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .stat-lbl {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+      }
+
+      /* Accesos rápidos por categoría */
+      .quick-cats-wrap {
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border-hairline);
+      }
+
+      .quick-cats-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .quick-cats-header h2 {
+        font-size: 0.875rem;
+        font-weight: 600;
+      }
+
+      .quick-cats-header span {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .quick-cats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+      }
+
+      @media (min-width: 640px) {
+        .quick-cats-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .quick-cats-grid {
+          grid-template-columns: repeat(5, 1fr);
+        }
+      }
+
+      .cat-quick-btn {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-height: 56px;
+        padding: 0.75rem 0.9rem;
+        border-radius: 0.75rem;
+        border: 1px solid var(--border-hairline);
+        background: #f8fafc;
+        text-align: left;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+      }
+
+      .cat-quick-btn:hover {
+        border-color: var(--border-strong);
+        background: #ffffff;
+      }
+
+      .cat-quick-btn.active {
+        border-color: var(--accent-primary);
+        background: #eff6ff;
+      }
+
+      .cat-icon-box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 0.5rem;
+        color: #ffffff;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+      }
+
+      .cat-quick-title {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .cat-quick-count {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      /* =========================================================================
+         5. EXPLORADOR: BUSCADOR, FILTROS, DIRECTORIO Y MAPA
+         ========================================================================= */
+      .workspace {
+        padding: 2rem 0 2.5rem;
+      }
+
+      .toolbar {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: 0.75rem;
+        padding: 1rem;
+      }
+
+      @media (min-width: 640px) {
+        .toolbar {
+          padding: 1.25rem;
+        }
+      }
+
+      .toolbar-top {
+        display: grid;
+        gap: 1rem;
+      }
+
+      @media (min-width: 1024px) {
+        .toolbar-top {
+          grid-template-columns: 5fr 7fr;
+          align-items: end;
+        }
+      }
+
+      .input-label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 0.375rem;
+      }
+
+      .search-box {
+        position: relative;
+      }
+
+      .search-input {
+        width: 100%;
+        height: 44px;
+        padding: 0 2.25rem 0 2.25rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--border-strong);
+        font-size: 0.875rem;
+        color: var(--text-primary);
+        background: #ffffff;
+      }
+
+      .search-input:focus {
+        outline: 2px solid rgba(15, 76, 129, 0.25);
+        border-color: var(--accent-primary);
+      }
+
+      .search-icon {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        pointer-events: none;
+      }
+
+      .search-clear {
+        position: absolute;
+        right: 0.5rem;
+        top: 50%;
+        transform: translateY(-50%);
+        border: none;
+        background: transparent;
+        color: #64748b;
+        font-size: 1rem;
+        cursor: pointer;
+        padding: 0.25rem 0.4rem;
+      }
+
+      .toolbar-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.625rem;
+      }
+
+      @media (min-width: 1024px) {
+        .toolbar-actions {
+          justify-content: flex-end;
+        }
+      }
+
+      .filter-bar {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--bg-subtle);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+      }
+
+      .filter-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-height: 38px;
+        padding: 0.35rem 0.85rem;
+        border-radius: 0.5rem;
+        border: none;
+        background: var(--bg-subtle);
+        color: #334155;
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.15s ease, color 0.15s ease;
+      }
+
+      .filter-btn:hover {
+        background: #e2e8f0;
+      }
+
+      .filter-btn.active {
+        background: var(--text-primary);
+        color: #ffffff;
+      }
+
+      .color-swatch {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        flex-shrink: 0;
+      }
+
+      .location-status-wrap {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--bg-subtle);
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+      }
+
+      .alert-error {
+        padding: 0.65rem 0.85rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--amber-border);
+        background: var(--amber-bg);
+        color: var(--amber-text);
+      }
+
+      .location-row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+
+      @media (min-width: 768px) {
+        .location-row {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+
+      .manual-points {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .manual-btn {
+        min-height: 32px;
+        padding: 0.25rem 0.65rem;
+        border-radius: 0.375rem;
+        border: 1px solid var(--border-hairline);
+        background: #f8fafc;
+        color: #334155;
+        font-size: 0.7rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .manual-btn:hover {
+        border-color: var(--border-strong);
+        background: #ffffff;
+      }
+
+      /* Conmutador móvil Lista / Mapa */
+      .mobile-view-switch {
+        margin-top: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      @media (min-width: 1024px) {
+        .mobile-view-switch {
+          display: none;
+        }
+      }
+
+      .segmented {
+        display: inline-flex;
+        background: #ffffff;
+        border: 1px solid var(--border-hairline);
+        border-radius: 0.5rem;
+        padding: 0.2rem;
+      }
+
+      .segmented button {
+        border: none;
+        background: transparent;
+        padding: 0.35rem 0.65rem;
+        border-radius: 0.375rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        cursor: pointer;
+      }
+
+      .segmented button.active {
+        background: var(--text-primary);
+        color: #ffffff;
+      }
+
+      /* Grilla principal: Directorio + Mapa */
+      .explorer-grid {
+        margin-top: 1.5rem;
+        display: grid;
+        gap: 1.5rem;
+      }
+
+      @media (min-width: 1024px) {
+        .explorer-grid {
+          grid-template-columns: 5fr 7fr;
+          align-items: start;
+        }
+      }
+
+      .section-col-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .section-col-head h2 {
+        font-size: 1.125rem;
+        font-weight: 700;
+      }
+
+      .directory-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      @media (min-width: 1024px) {
+        .directory-list {
+          max-height: 640px;
+          overflow-y: auto;
+          padding-right: 0.25rem;
+        }
+      }
+
+      .card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: 0.75rem;
+        padding: 1rem;
+        transition: border-color 0.15s ease;
+      }
+
+      .card:hover {
+        border-color: var(--border-strong);
+      }
+
+      .card.selected {
+        border-color: var(--text-primary);
+        box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.2);
+      }
+
+      .card.closest {
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.14);
+      }
+
+      .closest-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.4rem 0.75rem;
+        margin-bottom: 0.65rem;
+        border-radius: 0.5rem;
+        background: #eff6ff;
+        color: var(--accent-primary);
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+
+      .card-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+      }
+
+      .card-meta-left {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-width: 0;
+      }
+
+      .badge-sigla {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+        color: #ffffff;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .card-title {
+        margin-top: 0.5rem;
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+
+      .card-desc {
+        margin-top: 0.25rem;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .card-details {
+        margin: 0.75rem 0 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        font-size: 0.75rem;
+        color: #334155;
+      }
+
+      .card-nota {
+        margin-top: 0.6rem;
+        font-size: 0.6875rem;
+        color: var(--text-muted);
+      }
+
+      .card-actions {
+        margin-top: 0.9rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--bg-subtle);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .card-actions .btn {
+        flex: 1 1 130px;
+      }
+
+      /* Mapa */
+      .map-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+      }
+
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .legend-box {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
+        border-radius: 3px;
+        color: #ffffff;
+        font-size: 0.625rem;
+        font-weight: 700;
+      }
+
+      .map-container {
+        width: 100%;
+        height: 420px;
+        border-radius: 0.75rem;
+        border: 1px solid var(--border-hairline);
+        background: var(--bg-subtle);
+        overflow: hidden;
+      }
+
+      @media (min-width: 1024px) {
+        .map-container {
+          height: 640px;
+        }
+      }
+
+      .map-fallback {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        text-align: center;
+        color: var(--text-secondary);
+      }
+
+      .hidden-mobile {
+        display: none;
+      }
+
+      @media (min-width: 1024px) {
+        .hidden-mobile {
+          display: block;
+        }
+      }
+
+      /* =========================================================================
+         6. SECCIÓN USO / AVISO Y PIE DE PÁGINA
+         ========================================================================= */
+      .info-section {
+        background: var(--bg-surface);
+        border-top: 1px solid var(--border-hairline);
+        padding: 3rem 0;
+      }
+
+      .info-grid {
+        margin-top: 2rem;
+        display: grid;
+        gap: 1.5rem;
+      }
+
+      @media (min-width: 768px) {
+        .info-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .info-box {
+        border: 1px solid var(--border-hairline);
+        background: #f8fafc;
+        border-radius: 0.75rem;
+        padding: 1.25rem;
+      }
+
+      .info-box.warning {
+        border-color: var(--amber-border);
+        background: var(--amber-bg);
+        color: var(--amber-text);
+      }
+
+      .info-box h3 {
+        font-size: 1rem;
+        font-weight: 700;
+      }
+
+      .info-box p {
+        margin-top: 0.6rem;
+        font-size: 0.875rem;
+        line-height: 1.6;
+      }
+
+      .official-lines {
+        margin-top: 2rem;
+        background: var(--text-primary);
+        color: #ffffff;
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+      }
+
+      @media (min-width: 1024px) {
+        .official-lines {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+
+      .official-numbers {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
+      }
+
+      .official-num-val {
+        font-family: var(--font-mono);
+        font-size: 1.35rem;
+        font-weight: 700;
+      }
+
+      .official-num-lbl {
+        font-size: 0.75rem;
+        color: #cbd5e1;
+      }
+
+      .footer {
+        border-top: 1px solid var(--border-hairline);
+        background: var(--bg-canvas);
+        padding: 2rem 0;
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+      }
+
+      .footer-top {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      @media (min-width: 768px) {
+        .footer-top {
+          flex-direction: row;
+          align-items: flex-start;
+          justify-content: space-between;
+        }
+      }
+
+      .footer-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.25rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+      }
+
+      .footer-nav a:hover {
+        text-decoration: underline;
+        color: var(--text-primary);
+      }
+
+      .footer-disclaimer {
+        margin-top: 1.25rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--border-hairline);
+        font-size: 0.75rem;
+        line-height: 1.6;
+      }
+
+      .quota-banner {
+        display: none;
+        background: var(--amber-bg);
+        border-bottom: 1px solid var(--amber-border);
+        color: var(--amber-text);
+        padding: 0.6rem 1rem;
+        text-align: center;
+        font-size: 0.8125rem;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="quota-banner" class="quota-banner" role="alert">
+      Se alcanzó el límite de cuota de Google Maps Platform. Si eres responsable del proyecto,
+      revisa la configuración de tu cuenta en Google Cloud Console.
+    </div>
+
+    <!-- =======================================================================
+         ENCABEZADO Y MENÚ DE NAVEGACIÓN
+         ======================================================================= -->
+    <header class="navbar">
+      <div class="container navbar-inner">
+        <a href="#inicio" class="brand">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#0F4C81" />
+            <path
+              d="M16 6.5C11.858 6.5 8.5 9.858 8.5 14C8.5 19.625 16 26 16 26C16 26 23.5 19.625 23.5 14C23.5 9.858 20.142 6.5 16 6.5Z"
+              fill="#FFFFFF"
+            />
+            <path
+              d="M14.75 10.5H17.25V12.75H19.5V15.25H17.25V17.5H14.75V15.25H12.5V12.75H14.75V10.5Z"
+              fill="#DC2626"
+            />
+          </svg>
+          <span>EmergenciaMap Paraguay</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Navegación principal">
+          <a href="#inicio">Inicio</a>
+          <a href="#directorio">Directorio</a>
+          <a href="#mapa">Mapa</a>
+          <a href="#aviso">Uso y aviso</a>
+        </nav>
+
+        <button id="btn-nav-localizar" type="button" class="btn btn-primary btn-sm">
+          Localizar cercanos
+        </button>
+      </div>
+    </header>
+
+    <main style="flex: 1">
+      <!-- =====================================================================
+           PÁGINA PRINCIPAL (HERO + AVISO EDUCATIVO + ACCESOS RÁPIDOS)
+           ===================================================================== -->
+      <section id="inicio" class="hero">
+        <div class="container">
+          <div class="aviso-educativo" role="note" aria-label="Aviso de proyecto educativo">
+            <div class="aviso-educativo-texto">
+              <strong>Aviso:</strong>
+              <span>
+                <strong>Proyecto educativo (2.º BTI):</strong> Este sitio es un prototipo académico,
+                <strong>no reemplaza a los servicios oficiales de emergencia</strong> ni garantiza la
+                disponibilidad de atención en tiempo real.
+              </span>
+            </div>
+            <div class="aviso-emergencias-py">Emergencias oficiales PY: 911 · 132 · 141</div>
+          </div>
+
+          <div class="hero-grid">
+            <div>
+              <p class="hero-kicker">Bachillerato Técnico en Informática · Paraguay</p>
+              <h1 class="hero-title">
+                Directorio georreferenciado de servicios de atención cercanos
+              </h1>
+              <p class="hero-desc">
+                <strong>EmergenciaMap Paraguay</strong> centraliza establecimientos de referencia en
+                Asunción y el Departamento Central para consultar direcciones, horarios, calcular
+                distancias aproximadas mediante la fórmula de Haversine y abrir rutas en Google Maps.
+              </p>
+
+              <div class="hero-actions">
+                <button id="btn-hero-localizar" type="button" class="btn btn-primary">
+                  Localizar servicios cercanos
+                </button>
+                <a href="#mapa" class="btn btn-secondary">Ver mapa y directorio</a>
+              </div>
+            </div>
+
+            <div class="hero-stats">
+              <div>
+                <div class="stat-val" id="stat-total">16</div>
+                <div class="stat-lbl">Establecimientos</div>
+              </div>
+              <div>
+                <div class="stat-val">5</div>
+                <div class="stat-lbl">Categorías</div>
+              </div>
+              <div>
+                <div class="stat-val">4</div>
+                <div class="stat-lbl">Ciudades</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="quick-cats-wrap">
+            <div class="quick-cats-header">
+              <h2>Acceso rápido por categoría</h2>
+              <span>Filtra el directorio y el mapa simultáneamente</span>
+            </div>
+            <div id="accesos-rapidos" class="quick-cats-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           EXPLORADOR INTERACTIVO (BUSCADOR + FILTROS + DIRECTORIO + MAPA)
+           ===================================================================== -->
+      <section id="directorio" class="workspace">
+        <div class="container">
+          <div class="toolbar">
+            <div class="toolbar-top">
+              <div>
+                <label for="buscador-input" class="input-label">Buscar por nombre o ciudad</label>
+                <div class="search-box">
+                  <span class="search-icon" aria-hidden="true">🔍</span>
+                  <input
+                    id="buscador-input"
+                    type="text"
+                    class="search-input"
+                    placeholder="Ej.: Hospital de Clínicas, Asunción, San Lorenzo..."
+                  />
+                  <button
+                    id="btn-limpiar-busqueda"
+                    type="button"
+                    class="search-clear"
+                    aria-label="Limpiar búsqueda"
+                    hidden
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+
+              <div class="toolbar-actions">
+                <button id="btn-detectar-ubicacion" type="button" class="btn btn-secondary">
+                  Detectar mi ubicación
+                </button>
+                <button id="btn-mas-cercano" type="button" class="btn btn-primary">
+                  Servicio más cercano
+                </button>
+                <button id="btn-orden-distancia" type="button" class="btn btn-secondary" hidden>
+                  Ordenado por distancia
+                </button>
+              </div>
+            </div>
+
+            <!-- Botones de filtro por categoría sincronizados -->
+            <div id="barra-filtros" class="filter-bar" role="group" aria-label="Filtros por categoría"></div>
+
+            <!-- Estado de ubicación, mensaje amigable ante error y puntos de prueba manual -->
+            <div class="location-status-wrap">
+              <div id="error-ubicacion" class="alert-error" role="alert" hidden></div>
+
+              <div class="location-row">
+                <div id="estado-ubicacion">
+                  Activa tu ubicación o elige un punto de prueba manual para calcular distancias Haversine:
+                </div>
+                <div>
+                  La proximidad en línea recta es referencial: no garantiza disponibilidad inmediata ni
+                  tiempo real de llegada.
+                </div>
+              </div>
+
+              <div id="puntos-prueba" class="manual-points">
+                <strong>Puntos de prueba manual:</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selector rápido para móviles -->
+          <div class="mobile-view-switch">
+            <span id="contador-movil" class="mono-num" style="font-size: 0.75rem; font-weight: 600"></span>
+            <div class="segmented" role="group" aria-label="Vista en móvil">
+              <button type="button" data-vista="ambos" class="active">Todo</button>
+              <button type="button" data-vista="lista">Lista</button>
+              <button type="button" data-vista="mapa">Mapa</button>
+            </div>
+          </div>
+
+          <!-- Grilla principal -->
+          <div class="explorer-grid">
+            <div id="col-directorio">
+              <div class="section-col-head">
+                <h2>Directorio de establecimientos</h2>
+                <span id="contador-desktop" class="mono-num" style="font-size: 0.75rem; color: #64748b"></span>
+              </div>
+              <div id="lista-directorio" class="directory-list"></div>
+            </div>
+
+            <div id="mapa">
+              <div class="section-col-head">
+                <h2>Mapa interactivo</h2>
+                <div id="leyenda-mapa" class="map-legend"></div>
+              </div>
+              <div id="mapa-google" class="map-container">
+                <div class="map-fallback">
+                  <strong>Cargando mapa interactivo...</strong>
+                  <p style="margin-top: 0.5rem; font-size: 0.875rem; max-width: 28rem">
+                    Si aún no configuraste tu clave en <code>GOOGLE_MAPS_API_KEY</code>, el
+                    directorio y el cálculo de distancias Haversine siguen funcionando normalmente.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SECCIÓN DE USO, METODOLOGÍA Y TELÉFONOS OFICIALES
+           ===================================================================== -->
+      <section id="aviso" class="info-section">
+        <div class="container">
+          <div style="max-width: 46rem">
+            <h2 style="font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em">
+              Cómo usar la aplicación y aviso importante
+            </h2>
+            <p style="margin-top: 0.5rem; color: var(--text-secondary)">
+              Guía rápida de funcionamiento, alcance académico y líneas telefónicas oficiales de
+              respuesta ante emergencias reales en la República del Paraguay.
+            </p>
+          </div>
+
+          <div class="info-grid">
+            <div class="info-box">
+              <h3>01. Ubicación y Haversine</h3>
+              <p>
+                Al presionar <strong>Detectar mi ubicación</strong>, el navegador solicita permiso
+                para obtener tu latitud y longitud. Con esos datos, la fórmula de Haversine calcula
+                la distancia aproximada en línea recta en kilómetros (<code class="mono-num">km</code>)
+                hasta cada establecimiento.
+              </p>
+            </div>
+
+            <div class="info-box">
+              <h3>02. Filtros y ruta en mapa</h3>
+              <p>
+                El buscador por nombre o ciudad y los botones de categoría actualizan al mismo tiempo
+                el listado y los marcadores en Google Maps. Al pulsar <strong>Cómo llegar</strong> se
+                abre Google Maps con las coordenadas exactas del destino.
+              </p>
+            </div>
+
+            <div class="info-box warning">
+              <h3>03. Alcance educativo</h3>
+              <p>
+                <strong>Este sitio es un proyecto educativo.</strong> No reemplaza a los servicios
+                oficiales de emergencia, no garantiza disponibilidad de camas, guardias ni
+                medicamentos, y la proximidad en línea recta no representa tiempo real de llegada.
+              </p>
+            </div>
+          </div>
+
+          <div class="official-lines">
+            <div>
+              <h3 style="font-size: 1rem; font-weight: 700">
+                En una emergencia real en Paraguay, comunícate directamente con las líneas oficiales
+              </h3>
+              <p style="margin-top: 0.25rem; font-size: 0.875rem; color: #cbd5e1">
+                Llamadas gratuitas desde telefonía fija o celular en todo el territorio nacional.
+              </p>
+            </div>
+
+            <div class="official-numbers">
+              <div>
+                <div class="official-num-val">911</div>
+                <div class="official-num-lbl">Policía Nacional</div>
+              </div>
+              <div>
+                <div class="official-num-val">132</div>
+                <div class="official-num-lbl">Bomberos</div>
+              </div>
+              <div>
+                <div class="official-num-val">141</div>
+                <div class="official-num-lbl">SEME Ambulancias</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =======================================================================
+         PIE DE PÁGINA
+         ======================================================================= -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-top">
+          <div>
+            <div style="font-family: var(--font-display); font-size: 1rem; font-weight: 700; color: var(--text-primary)">
+              EmergenciaMap Paraguay
+            </div>
+            <p style="margin-top: 0.35rem; font-size: 0.75rem">
+              Desarrollado por: <strong style="color: var(--text-primary)">Ivanna Gimenez</strong> ·
+              Colegio Nacional Las Residentas - 2.º BTI · <span class="mono-num">Año 2026</span>
+            </p>
+          </div>
+
+          <nav class="footer-nav" aria-label="Enlaces del pie de página">
+            <a href="#inicio">Inicio</a>
+            <a href="#directorio">Directorio</a>
+            <a href="#mapa">Mapa</a>
+            <a href="#aviso">Uso y aviso</a>
+          </nav>
+        </div>
+
+        <div class="footer-disclaimer">
+          <strong>Aviso obligatorio:</strong> Este sitio web es un <strong>proyecto educativo</strong>
+          de Bachillerato Técnico en Informática, <strong>no reemplaza a los servicios oficiales de
+          emergencia</strong> (911, 132, 141) y <strong>no garantiza la disponibilidad de atención</strong>,
+          horarios de guardia ni tiempos reales de traslado. Verifica los datos referenciales con
+          fuentes oficiales antes de la entrega final.
+        </div>
+      </div>
+    </footer>
+
+    <!-- =======================================================================
+         JAVASCRIPT PURO MODULARIZADO EN SECCIONES CLARAS PARA DEFENSA ORAL
+         ======================================================================= -->
+    <script>
+      /**
+       * =======================================================================
+       * 1. CONFIGURACIÓN DE GOOGLE MAPS (EDITAR ANTES DE PUBLICAR)
+       * =======================================================================
+       * Importante: Nunca publiques una clave sin restricciones en GitHub.
+       * En Google Cloud Console restringe la clave por "Referentes HTTP"
+       * (tu URL de Render/GitHub Pages) y por API ("Maps JavaScript API").
+       */
+      const GOOGLE_MAPS_API_KEY = 'AIzaSyC3KLh-MqZhkdd8AbmgNCA2mFOOAYk5ah4';
+
+      const CENTRO_ASUNCION_DEFAULT = { lat: -25.296, lng: -57.58 };
+
+      /**
+       * =======================================================================
+       * 2. CONFIGURACIÓN DE CATEGORÍAS Y ESTILOS DE MARCADORES
+       * =======================================================================
+       */
+      const CONFIG_CATEGORIAS = {
+        Hospitales: { sigla: 'H', color: '#DC2626', borde: '#991B1B' },
+        'Centros de Salud': { sigla: 'C', color: '#059669', borde: '#065F46' },
+        Farmacias: { sigla: 'F', color: '#0284C7', borde: '#075985' },
+        Comisarías: { sigla: 'P', color: '#3730A3', borde: '#1E1B4B' },
+        Bomberos: { sigla: 'B', color: '#D97706', borde: '#92400E' },
+      };
+
+      const CATEGORIAS_LISTA = Object.keys(CONFIG_CATEGORIAS);
+
+      /**
+       * =======================================================================
+       * 3. DIRECTORIO DE ESTABLECIMIENTOS (SIN BASE DE DATOS EXTERNA)
+       * =======================================================================
+       * Los registros marcados con `verificarAntesDeEntrega: true` contienen
+       * teléfonos, horarios o coordenadas referenciales que deben confirmarse
+       * con fuentes oficiales antes de la entrega final.
+       */
+      const ESTABLECIMIENTOS = [
+        {
+          id: 'hosp-trauma',
+          nombre: 'Hospital de Trauma "Prof. Dr. Manuel Giagni"',
+          categoria: 'Hospitales',
+          direccion: 'Avda. Gral. Santos y Teodoro S. Mongelós',
+          ciudad: 'Asunción',
+          telefono: '(021) 204-800 / (021) 204-900',
+          horario: 'Urgencias 24 horas',
+          descripcion: 'Centro público de referencia nacional para politraumatismos y emergencias quirúrgicas.',
+          latitud: -25.3005,
+          longitud: -57.6122,
+          verificarAntesDeEntrega: true,
+          notaVerificacion: 'Verificar internos telefónicos actuales de urgencias antes de la entrega.'
+        },
+        {
+          id: 'hosp-clinicas',
+          nombre: 'Hospital de Clínicas (FCM - UNA)',
+          categoria: 'Hospitales',
+          direccion: 'Avda. Mariscal López y Cruzada de la Amistad',
+          ciudad: 'San Lorenzo',
+          telefono: '(021) 683-930',
+          horario: 'Urgencias 24 horas',
+          descripcion: 'Hospital escuela universitario dependiente de la Universidad Nacional de Asunción.',
+          latitud: -25.3315,
+          longitud: -57.5218,
+          verificarAntesDeEntrega: true,
+          notaVerificacion: 'Confirmar central telefónica vigente de admisión y urgencias.'
+        },
+        {
+          id: 'hosp-ips-central',
+          nombre: 'Hospital Central del IPS',
+          categoria: 'Hospitales',
+          direccion: 'Avda. Sacramento y Prof. Dr. Gerardo Laguardia',
+          ciudad: 'Asunción',
+          telefono: '0800-11-5000 / (021) 290-136',
+          horario: 'Urgencias 24 horas (asegurados)',
+          descripcion: 'Hospital central del Instituto de Previsión Social para atención de urgencias y especialidades.',
+          latitud: -25.2747,
+          longitud: -57.5754,
+          verificarAntesDeEntrega: true,
+          notaVerificacion: 'Confirmar acceso de urgencias y líneas de call center antes de presentar.'
+        },
+        {
+          id: 'hosp-luque',
+          nombre: 'Hospital General de Luque',
+          categoria: 'Hospitales',
+          direccion: 'Dora Gómez Bueno de Acuña y Tte. Rojas Silva',
+          ciudad: 'Luque',
+          telefono: '(021) 642-343',
+          horario: 'Urgencias 24 horas',
+          descripcion: 'Hospital público de referencia para el distrito de Luque y localidades vecinas.',
+          latitud: -25.2712,
+          longitud: -57.4846,
+          verificarAntesDeEntrega: true,
+          notaVerificacion: 'Corroborar número de guardia y ubicación exacta del acceso de urgencias.'
+        },
+        {
+          id: 'cs-n9',
+          nombre: 'Centro de Salud N.º 9 "Bernardino Caballero"',
+          categoria: 'Centros de Salud',
+          direccion: 'Avda. Fernando de la Mora y De la Victoria',
+          ciudad: 'Asunción',
+          telefono: '(021) 553-811',
+          horario: 'Lunes a viernes 07:00 a 18:00 · Guardia referencial',
+          descripcion: 'Establecimiento de atención primaria y consultas clínicas básicas del MSPBS.',
+          latitud: -25.3168,
+          longitud: -57.5944,
+          verificarAntesDeEntrega: true,
+          notaVerificacion: 'Verificar horarios de atención extendida y guardia en fin de semana.'
+        },
+        {
+          id: 'cs-n3',
+          nombre: 'Centro de Salud N.º 3 "Loma Pytã" (Hospital Materno Infantil)',
+          categoria: 'Centros de Salud',
+          direccion: 'Ruta Transchaco Km 12,5 y Teniente Martínez',
+          ciudad: 'Asunción',
+          telefono: '(021) 290-300',
+          horario: 'Atención de consultas y urgencias materno-infantiles 24 h',
+          descripcion: 'Servicio de salud de la zona norte de Asunción con atención clínica y pediátrica.',
+          latitud: -25.2421,
+          longitud: -57.5471,
+          verificarAntesDeEntrega: true,
+          notaVerificacion: 'Validar teléfono de guardia y servicios habilitados antes de la entrega.'
+        },
+        {
+          id: 'cs-lambare',
+          nombre: 'Hospital Distrital de Lambaré',
+          categoria: 'Centros de Salud',
+          direccion: 'Avda. Cacique Lambaré y Cerro Corá',
+          ciudad: 'Lambaré',
+          telefono: '(021) 900-445',
+          horario: 'Consultas diurnas · Urgencias 24 horas',
+          descripcion: 'Centro sanitario distrital para atención ambulatoria y primeras urgencias en Lambaré.',
+          latitud: -25.3446,
+          longitud: -57.6057,
+          verificarAntesDeEntrega: true,
+          notaVerificacion: 'Confirmar teléfono actualizado y dirección exacta de entrada de urgencias.'
+        },
+        {
+          id: 'farm-catedral-centro',
+          nombre: 'Farmacia Catedral — Casa Central',
+          categoria: 'Farmacias',
+          direccion: 'Palma esq. Independencia Nacional',
+          ciudad: 'Asunción',
+          telefono: '(021) 627-7000',
+          horario: 'Consultar turno 24 horas en línea de atención',
+          descripcion: 'Farmacia céntrica de referencia para provisión de medicamentos de uso ambulatorio.',
+          latitud: -25.2819,
+          longitud: -57.6345,
+          verificarAntesDeEntrega: true,
+          notaVerificacion: 'Verificar si esta sucursal mantiene turno nocturno 24 h al momento de la entrega.'
+        },
+        {
+          id: 'farm-scavone',
+          nombre: 'Farmacia Vicente Scavone — Centro',
+          categoria: 'Farmacias',
+          direccion: 'Palma 429 casi Alberdi',
+          ciudad: 'Asunción',
+          telefono: '(021) 445-555',
+          horario: 'Lunes a sábado 07:30 a 21:00 (referencial)',
+          descripcion: 'Sucursal histórica del microcentro asunceno con atención farmacéutica general.',
+          latitud: -25.2812,
+          longitud: -57.6368,
+          verificarAntesDeEntrega: true,
+          notaVerificacion: 'Confirmar horario de cierre vigente y teléfono comercial.'
+        },
+        {
+          id: 'farm-punto-sl',
+          nombre: 'Punto Farma — San Lorenzo Centro',
+          categoria: 'Farmacias',
+          direccion: 'Avda. Mariscal Estigarribia casi Sgto. Silva',
+          ciudad: 'San Lorenzo',
+          telefono: '(021) 619-9000',
+          horario: '07:00 a 23:00 (verificar turno 24 h)',
+          descripcion: 'Punto farmacéutico céntrico en San Lorenzo para adquisición rápida de insumos.',
+          latitud: -25.3422,
+          longitud: -57.5089,
+          verificarAntesDeEntrega: true,
+          notaVerificacion: 'Validar numeración exacta de la sucursal y horario vigente.'
+        },
+        {
+          id: 'com-1-metro',
+          nombre: 'Comisaría 1.ª Metropolitana — Policía Nacional',
+          categoria: 'Comisarías',
+          direccion: 'Chile y Jejuí',
+          ciudad: 'Asunción',
+          telefono: '911 / (021) 446-214',
+          horario: 'Guardia permanente 24 horas',
+          descripcion: 'Dependencia policial jurisdiccional del microcentro de Asunción para denuncias y asistencia.',
+          latitud: -25.2877,
+          longitud: -57.6377,
+          verificarAntesDeEntrega: true,
+          notaVerificacion: 'Confirmar línea fija local de guardia además del Sistema 911.'
+        },
+        {
+          id: 'com-3-metro',
+          nombre: 'Comisaría 3.ª Metropolitana — Policía Nacional',
+          categoria: 'Comisarías',
+          direccion: 'Chile entre Manduvirá y Piribebuy',
+          ciudad: 'Asunción',
+          telefono: '911 / (021) 447-222',
+          horario: 'Guardia permanente 24 horas',
+          descripcion: 'Dependencia policial del área céntrica de Asunción habilitada las 24 horas.',
+          latitud: -25.2856,
+          longitud: -57.6361,
+          verificarAntesDeEntrega: true,
+          notaVerificacion: 'Corroborar intersección exacta y teléfono de guardia antes de presentar.'
+        },
+        {
+          id: 'com-1-sl',
+          nombre: 'Comisaría 1.ª Central — San Lorenzo',
+          categoria: 'Comisarías',
+          direccion: 'España y Defensores del Chaco',
+          ciudad: 'San Lorenzo',
+          telefono: '911 / (021) 582-221',
+          horario: 'Guardia permanente 24 horas',
+          descripcion: 'Comisaría principal de la ciudad de San Lorenzo para denuncias y patrullaje.',
+          latitud: -25.3435,
+          longitud: -57.5074,
+          verificarAntesDeEntrega: true,
+          notaVerificacion: 'Verificar teléfono fijo de guardia de la Comisaría 1.ª de San Lorenzo.'
+        },
+        {
+          id: 'bomb-k1',
+          nombre: 'CBVP 1.ª Compañía "Bomba Asunción" (K1)',
+          categoria: 'Bomberos',
+          direccion: 'Lapacho y José Asunción Flores',
+          ciudad: 'Asunción',
+          telefono: '132 / (021) 220-001',
+          horario: 'Guardia operativa 24 horas',
+          descripcion: 'Primera compañía del Cuerpo de Bomberos Voluntarios del Paraguay para incendios y rescates.',
+          latitud: -25.3029,
+          longitud: -57.6033,
+          verificarAntesDeEntrega: true,
+          notaVerificacion: 'Confirmar teléfono administrativo de la compañía K1 (emergencias siempre al 132).'
+        },
+        {
+          id: 'bomb-k3',
+          nombre: 'CBVP 3.ª Compañía "Sajonia" (K3)',
+          categoria: 'Bomberos',
+          direccion: 'Avda. Carlos Antonio López y Ruiz Díaz de Guzmán',
+          ciudad: 'Asunción',
+          telefono: '132 / (021) 425-566',
+          horario: 'Guardia operativa 24 horas',
+          descripcion: 'Cuartel de bomberos voluntarios que cubre el barrio Sajonia y zonas ribereñas.',
+          latitud: -25.2848,
+          longitud: -57.6566,
+          verificarAntesDeEntrega: true,
+          notaVerificacion: 'Verificar número local de guardia de K3 Sajonia antes de la entrega.'
+        },
+        {
+          id: 'bomb-k7',
+          nombre: 'CBVP 7.ª Compañía "San Lorenzo" (K7)',
+          categoria: 'Bomberos',
+          direccion: '14 de Mayo casi Avda. Mariscal Estigarribia',
+          ciudad: 'San Lorenzo',
+          telefono: '132 / (021) 583-311',
+          horario: 'Guardia operativa 24 horas',
+          descripcion: 'Compañía de bomberos voluntarios encargada de cobertura en San Lorenzo y rutas de acceso.',
+          latitud: -25.3408,
+          longitud: -57.5059,
+          verificarAntesDeEntrega: true,
+          notaVerificacion: 'Confirmar ubicación exacta del cuartel K7 y teléfono local.'
+        }
+      ];
+
+      const UBICACIONES_PRUEBA = [
+        { id: 'asuncion', etiqueta: 'Asunción: Plaza Uruguaya', lat: -25.2836, lng: -57.6299 },
+        { id: 'sanlorenzo', etiqueta: 'San Lorenzo: Campus UNA', lat: -25.3347, lng: -57.5191 },
+        { id: 'luque', etiqueta: 'Luque: Plaza Mcal. López', lat: -25.2667, lng: -57.4872 },
+        { id: 'lambare', etiqueta: 'Lambaré: Municipalidad', lat: -25.3468, lng: -57.6064 }
+      ];
+
+      /**
+       * =======================================================================
+       * 4. ESTADO DE LA APLICACIÓN
+       * =======================================================================
+       */
+      const estado = {
+        busqueda: '',
+        categoriaActiva: 'Todas',
+        ubicacionUsuario: null, // { lat, lng }
+        origenTexto: null,
+        ordenarPorDistancia: false,
+        seleccionadoId: null,
+        masCercanoId: null,
+        vistaMovil: 'ambos'
+      };
+
+      let googleMap = null;
+      let infoWindowCompartida = null;
+      let marcadoresEstablecimientos = {};
+      let marcadorUsuario = null;
+      let solicitudCercanoPendiente = false;
+
+      /**
+       * =======================================================================
+       * 5. FÓRMULA DE HAVERSINE Y UTILIDADES
+       * =======================================================================
+       */
+      function aRadianes(grados) {
+        return (grados * Math.PI) / 180;
+      }
+
+      function calcularDistanciaHaversineKm(origen, destino) {
+        const RADIO_TIERRA_KM = 6371;
+        const dLat = aRadianes(destino.lat - origen.lat);
+        const dLng = aRadianes(destino.lng - origen.lng);
+        const lat1 = aRadianes(origen.lat);
+        const lat2 = aRadianes(destino.lat);
+
+        const a =
+          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return RADIO_TIERRA_KM * c;
+      }
+
+      function formatearDistanciaKm(km) {
+        if (typeof km !== 'number' || !Number.isFinite(km)) return '—';
+        return km.toFixed(1) + ' km';
+      }
+
+      function normalizarTexto(texto) {
+        return texto
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .trim();
+      }
+
+      function construirUrlComoLlegar(lat, lng) {
+        return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(lat + ',' + lng);
+      }
+
+      function obtenerFiltrados() {
+        const termino = normalizarTexto(estado.busqueda);
+
+        let lista = ESTABLECIMIENTOS.filter(function (est) {
+          const coincideCat =
+            estado.categoriaActiva === 'Todas' || est.categoria === estado.categoriaActiva;
+          if (!coincideCat) return false;
+          if (!termino) return true;
+          return (
+            normalizarTexto(est.nombre).includes(termino) ||
+            normalizarTexto(est.ciudad).includes(termino)
+          );
+        }).map(function (est) {
+          const distanciaKm = estado.ubicacionUsuario
+            ? calcularDistanciaHaversineKm(estado.ubicacionUsuario, {
+                lat: est.latitud,
+                lng: est.longitud,
+              })
+            : null;
+          return Object.assign({}, est, { distanciaKm: distanciaKm });
+        });
+
+        if (estado.ordenarPorDistancia && estado.ubicacionUsuario) {
+          lista.sort(function (a, b) {
+            return (a.distanciaKm ?? 99999) - (b.distanciaKm ?? 99999);
+          });
+        }
+
+        return lista;
+      }
+
+      /**
+       * =======================================================================
+       * 6. RENDERIZADO SINCRONIZADO DE INTERFAZ Y DIRECTORIO
+       * =======================================================================
+       */
+      function renderizarAccesosRapidos() {
+        const cont = document.getElementById('accesos-rapidos');
+        cont.innerHTML = '';
+
+        CATEGORIAS_LISTA.forEach(function (cat) {
+          const cfg = CONFIG_CATEGORIAS[cat];
+          const count = ESTABLECIMIENTOS.filter(function (e) { return e.categoria === cat; }).length;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cat-quick-btn' + (estado.categoriaActiva === cat ? ' active' : '');
+          btn.addEventListener('click', function () {
+            estado.categoriaActiva = cat;
+            estado.seleccionadoId = null;
+            estado.masCercanoId = null;
+            actualizarTodo();
+            document.getElementById('directorio').scrollIntoView({ behavior: 'smooth' });
+          });
+
+          const box = document.createElement('span');
+          box.className = 'cat-icon-box';
+          box.style.backgroundColor = cfg.color;
+          box.textContent = cfg.sigla;
+
+          const textWrap = document.createElement('div');
+          const title = document.createElement('div');
+          title.className = 'cat-quick-title';
+          title.textContent = cat;
+          const sub = document.createElement('div');
+          sub.className = 'cat-quick-count';
+          sub.textContent = count + ' lugares';
+
+          textWrap.appendChild(title);
+          textWrap.appendChild(sub);
+          btn.appendChild(box);
+          btn.appendChild(textWrap);
+          cont.appendChild(btn);
+        });
+      }
+
+      function renderizarFiltros() {
+        const cont = document.getElementById('barra-filtros');
+        cont.innerHTML = '';
+
+        const btnTodas = document.createElement('button');
+        btnTodas.type = 'button';
+        btnTodas.className = 'filter-btn' + (estado.categoriaActiva === 'Todas' ? ' active' : '');
+        btnTodas.textContent = 'Todas (' + ESTABLECIMIENTOS.length + ')';
+        btnTodas.addEventListener('click', function () {
+          estado.categoriaActiva = 'Todas';
+          estado.seleccionadoId = null;
+          estado.masCercanoId = null;
+          actualizarTodo();
+        });
+        cont.appendChild(btnTodas);
+
+        CATEGORIAS_LISTA.forEach(function (cat) {
+          const cfg = CONFIG_CATEGORIAS[cat];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'filter-btn' + (estado.categoriaActiva === cat ? ' active' : '');
+          btn.addEventListener('click', function () {
+            estado.categoriaActiva = cat;
+            estado.seleccionadoId = null;
+            estado.masCercanoId = null;
+            actualizarTodo();
+          });
+
+          const sw = document.createElement('span');
+          sw.className = 'color-swatch';
+          sw.style.backgroundColor = cfg.color;
+
+          const label = document.createElement('span');
+          label.textContent = cat;
+
+          btn.appendChild(sw);
+          btn.appendChild(label);
+          cont.appendChild(btn);
+        });
+      }
+
+      function renderizarDirectorio(lista) {
+        const cont = document.getElementById('lista-directorio');
+        cont.innerHTML = '';
+
+        document.getElementById('contador-desktop').textContent = lista.length + ' mostrados';
+        document.getElementById('contador-movil').textContent =
+          lista.length + (lista.length === 1 ? ' resultado' : ' resultados');
+
+        if (lista.length === 0) {
+          const vacio = document.createElement('div');
+          vacio.className = 'card';
+          vacio.style.textAlign = 'center';
+          vacio.style.padding = '2rem';
+          vacio.innerHTML =
+            '<strong>No se encontraron establecimientos</strong><p style="margin-top:0.4rem;color:#475569;font-size:0.875rem">Prueba limpiando el texto de búsqueda o eligiendo la categoría Todas.</p>';
+          const resetBtn = document.createElement('button');
+          resetBtn.type = 'button';
+          resetBtn.className = 'btn btn-primary btn-sm';
+          resetBtn.style.marginTop = '1rem';
+          resetBtn.textContent = 'Restablecer filtros';
+          resetBtn.addEventListener('click', function () {
+            estado.busqueda = '';
+            estado.categoriaActiva = 'Todas';
+            document.getElementById('buscador-input').value = '';
+            document.getElementById('btn-limpiar-busqueda').hidden = true;
+            actualizarTodo();
+          });
+          vacio.appendChild(resetBtn);
+          cont.appendChild(vacio);
+          return;
+        }
+
+        // Identifica el más cercano cuando el orden por distancia está activo
+        let idMasCercano = estado.masCercanoId;
+        if (!idMasCercano && estado.ordenarPorDistancia && estado.ubicacionUsuario && lista.length > 0) {
+          let mejor = lista[0];
+          lista.forEach(function (item) {
+            if (item.distanciaKm < mejor.distanciaKm) mejor = item;
+          });
+          idMasCercano = mejor.id;
+        }
+
+        lista.forEach(function (est) {
+          const cfg = CONFIG_CATEGORIAS[est.categoria];
+          const esMasCercano = idMasCercano === est.id;
+          const seleccionado = estado.seleccionadoId === est.id;
+
+          const card = document.createElement('article');
+          card.className = 'card' + (esMasCercano ? ' closest' : seleccionado ? ' selected' : '');
+
+          if (esMasCercano) {
+            const topBanner = document.createElement('div');
+            topBanner.className = 'closest-banner';
+            const leftTxt = document.createElement('span');
+            leftTxt.textContent = '★ Servicio más cercano en esta selección';
+            const rightDist = document.createElement('span');
+            rightDist.className = 'mono-num';
+            rightDist.textContent = formatearDistanciaKm(est.distanciaKm);
+            topBanner.appendChild(leftTxt);
+            topBanner.appendChild(rightDist);
+            card.appendChild(topBanner);
+          }
+
+          const meta = document.createElement('div');
+          meta.className = 'card-meta';
+
+          const metaLeft = document.createElement('div');
+          metaLeft.className = 'card-meta-left';
+
+          const sigla = document.createElement('span');
+          sigla.className = 'badge-sigla';
+          sigla.style.backgroundColor = cfg.color;
+          sigla.textContent = cfg.sigla;
+
+          const catTxt = document.createElement('strong');
+          catTxt.style.color = cfg.color;
+          catTxt.textContent = est.categoria;
+
+          const sep = document.createElement('span');
+          sep.textContent = '·';
+
+          const cityTxt = document.createElement('span');
+          cityTxt.textContent = est.ciudad;
+
+          metaLeft.appendChild(sigla);
+          metaLeft.appendChild(catTxt);
+          metaLeft.appendChild(sep);
+          metaLeft.appendChild(cityTxt);
+          meta.appendChild(metaLeft);
+
+          if (est.distanciaKm !== null) {
+            const dist = document.createElement('span');
+            dist.className = 'mono-num';
+            dist.style.fontWeight = '600';
+            dist.style.color = '#0F4C81';
+            dist.textContent = formatearDistanciaKm(est.distanciaKm);
+            meta.appendChild(dist);
+          }
+
+          card.appendChild(meta);
+
+          const h3 = document.createElement('h3');
+          h3.className = 'card-title';
+          h3.textContent = est.nombre;
+          card.appendChild(h3);
+
+          const desc = document.createElement('p');
+          desc.className = 'card-desc';
+          desc.textContent = est.descripcion;
+          card.appendChild(desc);
+
+          const dl = document.createElement('div');
+          dl.className = 'card-details';
+
+          function crearLineaDetalle(etiqueta, valor, mono) {
+            const fila = document.createElement('div');
+            const strong = document.createElement('strong');
+            strong.textContent = etiqueta + ': ';
+            const span = document.createElement('span');
+            if (mono) span.className = 'mono-num';
+            span.textContent = valor;
+            fila.appendChild(strong);
+            fila.appendChild(span);
+            return fila;
+          }
+
+          dl.appendChild(crearLineaDetalle('Dirección', est.direccion, false));
+          dl.appendChild(crearLineaDetalle('Teléfono', est.telefono, true));
+          dl.appendChild(crearLineaDetalle('Horario', est.horario, false));
+          card.appendChild(dl);
+
+          if (est.verificarAntesDeEntrega) {
+            const nota = document.createElement('p');
+            nota.className = 'card-nota';
+            nota.textContent = 'Dato referencial · ' + (est.notaVerificacion || 'Verificar antes de la entrega final.');
+            card.appendChild(nota);
+          }
+
+          const actions = document.createElement('div');
+          actions.className = 'card-actions';
+
+          const btnCentrar = document.createElement('button');
+          btnCentrar.type = 'button';
+          btnCentrar.className = 'btn btn-secondary btn-sm';
+          btnCentrar.textContent = 'Centrar en mapa';
+          btnCentrar.addEventListener('click', function () {
+            centrarEnEstablecimiento(est);
+          });
+
+          const linkRuta = document.createElement('a');
+          linkRuta.className = 'btn btn-primary btn-sm';
+          linkRuta.href = construirUrlComoLlegar(est.latitud, est.longitud);
+          linkRuta.target = '_blank';
+          linkRuta.rel = 'noopener noreferrer';
+          linkRuta.textContent = 'Cómo llegar ↗';
+
+          actions.appendChild(btnCentrar);
+          actions.appendChild(linkRuta);
+          card.appendChild(actions);
+
+          cont.appendChild(card);
+        });
+      }
+
+      /**
+       * =======================================================================
+       * 7. INTEGRACIÓN CON GOOGLE MAPS JAVASCRIPT API (MARCADORES E INFOWINDOW)
+       * =======================================================================
+       */
+      function crearContenidoInfoWindow(est) {
+        const cfg = CONFIG_CATEGORIAS[est.categoria];
+        const wrap = document.createElement('div');
+        wrap.style.fontFamily = 'var(--font-sans)';
+        wrap.style.maxWidth = '260px';
+        wrap.style.color = '#0f172a';
+
+        const top = document.createElement('div');
+        top.style.fontSize = '12px';
+        top.style.fontWeight = '600';
+        top.style.color = cfg.color;
+        top.textContent =
+          est.categoria + (est.distanciaKm !== null ? ' · ' + formatearDistanciaKm(est.distanciaKm) : '');
+
+        const titulo = document.createElement('h4');
+        titulo.style.margin = '4px 0 8px';
+        titulo.style.fontSize = '14px';
+        titulo.style.fontWeight = '700';
+        titulo.textContent = est.nombre;
+
+        const info = document.createElement('div');
+        info.style.fontSize = '12px';
+        info.style.lineHeight = '1.45';
+        info.style.color = '#334155';
+
+        function agregarFilaInfo(etiqueta, valor) {
+          const fila = document.createElement('div');
+          const b = document.createElement('strong');
+          b.textContent = etiqueta + ': ';
+          fila.appendChild(b);
+          fila.appendChild(document.createTextNode(valor));
+          info.appendChild(fila);
+        }
+
+        agregarFilaInfo('Dirección', est.direccion + ' (' + est.ciudad + ')');
+        agregarFilaInfo('Teléfono', est.telefono);
+        agregarFilaInfo('Horario', est.horario);
+
+        const btn = document.createElement('a');
+        btn.href = construirUrlComoLlegar(est.latitud, est.longitud);
+        btn.target = '_blank';
+        btn.rel = 'noopener noreferrer';
+        btn.textContent = 'Cómo llegar ↗';
+        btn.style.display = 'inline-flex';
+        btn.style.alignItems = 'center';
+        btn.style.justifyContent = 'center';
+        btn.style.width = '100%';
+        btn.style.marginTop = '10px';
+        btn.style.padding = '8px 12px';
+        btn.style.borderRadius = '6px';
+        btn.style.backgroundColor = '#0F4C81';
+        btn.style.color = '#FFFFFF';
+        btn.style.fontSize = '12px';
+        btn.style.fontWeight = '600';
+
+        wrap.appendChild(top);
+        wrap.appendChild(titulo);
+        wrap.appendChild(info);
+        wrap.appendChild(btn);
+        return wrap;
+      }
+
+      async function actualizarMarcadoresMapa(lista) {
+        if (!googleMap || !window.google || !google.maps.importLibrary) return;
+        const { AdvancedMarkerElement, PinElement } = await google.maps.importLibrary('marker');
+
+        // Oculta y limpia marcadores anteriores que ya no coinciden con el filtro
+        Object.keys(marcadoresEstablecimientos).forEach(function (id) {
+          marcadoresEstablecimientos[id].map = null;
+        });
+        marcadoresEstablecimientos = {};
+
+        lista.forEach(function (est) {
+          const cfg = CONFIG_CATEGORIAS[est.categoria];
+          const esSeleccionado = estado.seleccionadoId === est.id;
+          const esMasCercano = estado.masCercanoId === est.id;
+
+          const pin = new PinElement({
+            background: cfg.color,
+            borderColor: esSeleccionado || esMasCercano ? '#0F172A' : cfg.borde,
+            glyphColor: '#FFFFFF',
+            glyphText: cfg.sigla,
+            scale: esSeleccionado ? 1.25 : esMasCercano ? 1.15 : 1,
+          });
+
+          const marker = new AdvancedMarkerElement({
+            map: googleMap,
+            position: { lat: est.latitud, lng: est.longitud },
+            title: est.nombre + ' (' + est.categoria + ')',
+            content: pin,
+            zIndex: esSeleccionado ? 1000 : esMasCercano ? 900 : 10,
+          });
+
+          marker.addEventListener('click', function () {
+            estado.seleccionadoId = est.id;
+            abrirInfoWindowEnEstablecimiento(est, marker);
+            renderizarDirectorio(obtenerFiltrados());
+          });
+
+          marcadoresEstablecimientos[est.id] = marker;
+        });
+
+        // Actualiza o crea el marcador de la ubicación del usuario
+        if (estado.ubicacionUsuario) {
+          if (marcadorUsuario) {
+            marcadorUsuario.position = estado.ubicacionUsuario;
+            marcadorUsuario.map = googleMap;
+          } else {
+            const nodoUsuario = document.createElement('div');
+            nodoUsuario.innerHTML =
+              '<div style="display:flex;flex-direction:column;align-items:center">' +
+              '<span style="background:#0f172a;color:#fff;font-size:11px;font-weight:600;padding:2px 6px;border-radius:4px;white-space:nowrap">Tu ubicación</span>' +
+              '<span style="margin-top:4px;width:14px;height:14px;border-radius:999px;background:#2563eb;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35)"></span>' +
+              '</div>';
+
+            marcadorUsuario = new AdvancedMarkerElement({
+              map: googleMap,
+              position: estado.ubicacionUsuario,
+              title: 'Tu ubicación actual',
+              content: nodoUsuario,
+              zIndex: 1100,
+            });
+          }
+        }
+      }
+
+      function abrirInfoWindowEnEstablecimiento(est, marker) {
+        if (!googleMap || !infoWindowCompartida || !marker) return;
+        infoWindowCompartida.setContent(crearContenidoInfoWindow(est));
+        infoWindowCompartida.open({ map: googleMap, anchor: marker });
+      }
+
+      function centrarEnEstablecimiento(est) {
+        estado.seleccionadoId = est.id;
+        actualizarTodo();
+
+        if (googleMap) {
+          googleMap.panTo({ lat: est.latitud, lng: est.longitud });
+          googleMap.setZoom(15);
+          setTimeout(function () {
+            const m = marcadoresEstablecimientos[est.id];
+            if (m) abrirInfoWindowEnEstablecimiento(est, m);
+          }, 120);
+        }
+
+        document.getElementById('mapa').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      async function inicializarGoogleMaps() {
+        const contenedor = document.getElementById('mapa-google');
+
+        if (!GOOGLE_MAPS_API_KEY || GOOGLE_MAPS_API_KEY === 'TU_CLAVE_DE_GOOGLE_MAPS_AQUI') {
+          contenedor.innerHTML =
+            '<div class="map-fallback">' +
+            '<strong>Falta configurar tu clave de Google Maps</strong>' +
+            '<p style="margin-top:0.5rem;font-size:0.875rem;max-width:28rem">' +
+            'Edita la constante <code>GOOGLE_MAPS_API_KEY</code> en este archivo HTML con tu clave restringida de Google Maps Platform. Mientras tanto, el directorio y el cálculo de distancias Haversine funcionan normalmente.' +
+            '</p></div>';
+          return;
+        }
+
+        // Cargador dinámico oficial de Google Maps JavaScript API
+        (function (g) {
+          var h, a, k, p = 'The Google Maps JavaScript API', c = 'google', l = 'importLibrary', q = '__ib__', m = document, b = window;
+          b = b[c] || (b[c] = {});
+          var d = b.maps || (b.maps = {}), r = new Set(), e = new URLSearchParams();
+          var u = function () {
+            return (
+              h ||
+              (h = new Promise(async function (f, n) {
+                await (a = m.createElement('script'));
+                e.set('libraries', [...r] + '');
+                for (k in g) e.set(k.replace(/[A-Z]/g, function (t) { return '_' + t[0].toLowerCase(); }), g[k]);
+                e.set('callback', c + '.maps.' + q);
+                a.src = 'https://maps.' + c + 'apis.com/maps/api/js?' + e;
+                d[q] = f;
+                a.onerror = function () { h = n(Error(p + ' could not load.')); };
+                m.head.append(a);
+              }))
+            );
+          };
+          d[l] ? console.warn(p + ' only loads once.') : (d[l] = function (f, ...n) { return r.add(f) && u().then(function () { return d[l](f, ...n); }); });
+        })({
+          key: GOOGLE_MAPS_API_KEY,
+          v: 'weekly',
+          language: 'es',
+          region: 'PY'
+        });
+
+        try {
+          const { Map, InfoWindow } = await google.maps.importLibrary('maps');
+          googleMap = new Map(contenedor, {
+            center: CENTRO_ASUNCION_DEFAULT,
+            zoom: 12,
+            mapId: 'DEMO_MAP_ID',
+            gestureHandling: 'greedy',
+            mapTypeControl: false,
+            streetViewControl: false,
+            internalUsageAttributionIds: ['gmp_mcp_codeassist_v1_aistudio']
+          });
+
+          infoWindowCompartida = new InfoWindow();
+          googleMap.addListener('click', function () {
+            estado.seleccionadoId = null;
+            infoWindowCompartida.close();
+            renderizarDirectorio(obtenerFiltrados());
+          });
+
+          await actualizarMarcadoresMapa(obtenerFiltrados());
+        } catch (err) {
+          contenedor.innerHTML =
+            '<div class="map-fallback"><strong>No se pudo cargar Google Maps</strong>' +
+            '<p style="margin-top:0.5rem;font-size:0.875rem">Verifica la clave API y tu conexión a internet.</p></div>';
+        }
+      }
+
+      /**
+       * =======================================================================
+       * 8. GEOLOCALIZACIÓN Y SERVICIO MÁS CERCANO
+       * =======================================================================
+       */
+      function actualizarEstadoUbicacionUI() {
+        const estadoEl = document.getElementById('estado-ubicacion');
+        const btnOrden = document.getElementById('btn-orden-distancia');
+
+        if (estado.ubicacionUsuario) {
+          estadoEl.textContent = '';
+          estadoEl.appendChild(document.createTextNode('Ubicación activa: '));
+          const b = document.createElement('strong');
+          b.textContent = estado.origenTexto || '';
+          estadoEl.appendChild(b);
+          estadoEl.appendChild(document.createTextNode(' '));
+          const coordsSpan = document.createElement('span');
+          coordsSpan.className = 'mono-num';
+          coordsSpan.textContent =
+            '(' + estado.ubicacionUsuario.lat.toFixed(4) + ', ' + estado.ubicacionUsuario.lng.toFixed(4) + ')';
+          estadoEl.appendChild(coordsSpan);
+
+          btnOrden.hidden = false;
+          btnOrden.textContent = estado.ordenarPorDistancia ? 'Ordenado por distancia' : 'Ordenar por distancia';
+        } else {
+          btnOrden.hidden = true;
+        }
+      }
+
+      function detectarUbicacion(desplazarAlExplorador) {
+        if (desplazarAlExplorador) {
+          document.getElementById('directorio').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        const errorBox = document.getElementById('error-ubicacion');
+        errorBox.hidden = true;
+
+        if (!('geolocation' in navigator)) {
+          errorBox.textContent =
+            'Tu navegador no admite geolocalización. Puedes usar los puntos de prueba manual debajo para calcular distancias.';
+          errorBox.hidden = false;
+          return;
+        }
+
+        const btns = [
+          document.getElementById('btn-nav-localizar'),
+          document.getElementById('btn-hero-localizar'),
+          document.getElementById('btn-detectar-ubicacion')
+        ];
+        btns.forEach(function (b) { b.disabled = true; });
+
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            btns.forEach(function (b) { b.disabled = false; });
+            estado.ubicacionUsuario = {
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude
+            };
+            estado.origenTexto = 'Ubicación GPS del navegador';
+            estado.ordenarPorDistancia = true;
+
+            if (googleMap) {
+              googleMap.panTo(estado.ubicacionUsuario);
+              googleMap.setZoom(13);
+            }
+
+            if (solicitudCercanoPendiente) {
+              solicitudCercanoPendiente = false;
+              buscarServicioMasCercano();
+            } else {
+              actualizarTodo();
+            }
+          },
+          function (err) {
+            btns.forEach(function (b) { b.disabled = false; });
+            solicitudCercanoPendiente = false;
+            if (err.code === err.PERMISSION_DENIED) {
+              errorBox.textContent =
+                'Permiso de ubicación denegado. El directorio y el mapa siguen disponibles; puedes seleccionar un punto de prueba manual para verificar el cálculo de distancias.';
+            } else {
+              errorBox.textContent =
+                'No fue posible obtener tu ubicación actual. Elige un punto de prueba manual debajo para probar el cálculo Haversine.';
+            }
+            errorBox.hidden = false;
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+        );
+      }
+
+      function buscarServicioMasCercano() {
+        if (!estado.ubicacionUsuario) {
+          solicitudCercanoPendiente = true;
+          detectarUbicacion(false);
+          return;
+        }
+
+        estado.ordenarPorDistancia = true;
+        const lista = obtenerFiltrados();
+        if (lista.length > 0) {
+          const ganador = lista[0];
+          estado.masCercanoId = ganador.id;
+          estado.seleccionadoId = ganador.id;
+          actualizarTodo();
+
+          if (googleMap) {
+            googleMap.panTo({ lat: ganador.latitud, lng: ganador.longitud });
+            googleMap.setZoom(14);
+            setTimeout(function () {
+              const m = marcadoresEstablecimientos[ganador.id];
+              if (m) abrirInfoWindowEnEstablecimiento(ganador, m);
+            }, 140);
+          }
+        }
+      }
+
+      function actualizarTodo() {
+        const filtrados = obtenerFiltrados();
+        renderizarAccesosRapidos();
+        renderizarFiltros();
+        actualizarEstadoUbicacionUI();
+        renderizarDirectorio(filtrados);
+        actualizarMarcadoresMapa(filtrados);
+      }
+
+      /**
+       * =======================================================================
+       * 9. INICIALIZACIÓN DE EVENTOS AL CARGAR EL DOCUMENTO
+       * =======================================================================
+       */
+      window.gm_authFailure = function () {
+        document.getElementById('quota-banner').style.display = 'block';
+      };
+
+      document.addEventListener('DOMContentLoaded', function () {
+        // Leyenda de categorías encima del mapa
+        const leyenda = document.getElementById('leyenda-mapa');
+        CATEGORIAS_LISTA.forEach(function (cat) {
+          const cfg = CONFIG_CATEGORIAS[cat];
+          const item = document.createElement('span');
+          item.className = 'legend-item';
+          item.innerHTML =
+            '<span class="legend-box" style="background:' + cfg.color + '">' + cfg.sigla + '</span>' +
+            '<span>' + cat + '</span>';
+          leyenda.appendChild(item);
+        });
+
+        // Botones de prueba manual
+        const contPrueba = document.getElementById('puntos-prueba');
+        UBICACIONES_PRUEBA.forEach(function (pt) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'manual-btn';
+          b.textContent = pt.etiqueta;
+          b.addEventListener('click', function () {
+            document.getElementById('error-ubicacion').hidden = true;
+            estado.ubicacionUsuario = { lat: pt.lat, lng: pt.lng };
+            estado.origenTexto = 'Prueba manual: ' + pt.etiqueta;
+            estado.ordenarPorDistancia = true;
+            if (googleMap) {
+              googleMap.panTo(estado.ubicacionUsuario);
+              googleMap.setZoom(13);
+            }
+            actualizarTodo();
+          });
+          contPrueba.appendChild(b);
+        });
+
+        // Buscador en tiempo real sincronizado
+        const buscador = document.getElementById('buscador-input');
+        const btnLimpiar = document.getElementById('btn-limpiar-busqueda');
+        buscador.addEventListener('input', function (e) {
+          estado.busqueda = e.target.value;
+          btnLimpiar.hidden = !estado.busqueda;
+          actualizarTodo();
+        });
+        btnLimpiar.addEventListener('click', function () {
+          estado.busqueda = '';
+          buscador.value = '';
+          btnLimpiar.hidden = true;
+          actualizarTodo();
+        });
+
+        // Botones de geolocalización y servicio más cercano
+        document.getElementById('btn-nav-localizar').addEventListener('click', function () {
+          detectarUbicacion(true);
+        });
+        document.getElementById('btn-hero-localizar').addEventListener('click', function () {
+          detectarUbicacion(true);
+        });
+        document.getElementById('btn-detectar-ubicacion').addEventListener('click', function () {
+          detectarUbicacion(false);
+        });
+        document.getElementById('btn-mas-cercano').addEventListener('click', buscarServicioMasCercano);
+        document.getElementById('btn-orden-distancia').addEventListener('click', function () {
+          estado.ordenarPorDistancia = !estado.ordenarPorDistancia;
+          actualizarTodo();
+        });
+
+        // Conmutador móvil Lista / Mapa
+        document.querySelectorAll('.segmented button').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            document.querySelectorAll('.segmented button').forEach(function (x) {
+              x.classList.remove('active');
+            });
+            btn.classList.add('active');
+            const vista = btn.getAttribute('data-vista');
+            const colDir = document.getElementById('col-directorio');
+            const colMap = document.getElementById('mapa');
+            colDir.classList.toggle('hidden-mobile', vista === 'mapa');
+            colMap.classList.toggle('hidden-mobile', vista === 'lista');
+          });
+        });
+
+        actualizarTodo();
+        inicializarGoogleMaps();
+      });
+    </script>
+  </body>
+</html>
